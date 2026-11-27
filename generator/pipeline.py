@@ -71,7 +71,8 @@ def parsear(argv=None):
     p.add_argument("--modo", default="uniforme",
                    choices=["uniforme", "exacto", "alto", "ancho", "largo"],
                    help="ajuste de escala: uniforme no deforma; exacto calza los 3 ejes deformando")
-    p.add_argument("--pbr", action="store_true", help="pide mapas PBR a Meshy (más pesado)")
+    p.add_argument("--pbr", action="store_true", default=config.MESHY_PBR,
+                   help="pide mapas PBR a Meshy (por defecto según MESHY_PBR)")
     p.add_argument("--polycount", type=int, default=config.MESHY_POLYCOUNT)
     p.add_argument("--prompt-textura", default="", help="guía de textura para Meshy (máx 600)")
     p.add_argument("--prompt-extra", default="", help="instrucción extra para la limpieza de imagen")
@@ -275,6 +276,15 @@ def main(argv=None):
               f"{', '.join(Path(r).name for r in a.imagen_limpia)}")
     elif frontal.exists():
         print("  [1/6] front.png ya existe, se reutiliza")
+        # las fotos extra del mismo mueble también van al rehacer (no solo la primera vez)
+        if a.imagen_limpia and len(a.imagen_limpia) > 1:
+            aprobadas = [frontal]
+            for i, ruta in enumerate(a.imagen_limpia[1:], start=1):
+                origen = Path(ruta).expanduser().resolve()
+                destino = job / f"vista_{i}{origen.suffix.lower()}"
+                if not destino.exists():
+                    shutil.copy2(origen, destino)
+                aprobadas.append(destino)
     else:
         print("  [1/6] limpiando la foto…")
         medidas = prompts.texto_medidas(

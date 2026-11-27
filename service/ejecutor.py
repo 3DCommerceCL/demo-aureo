@@ -289,13 +289,14 @@ def reconstruir(slug: str, base_url: str, variante: str, modo: str):
         "--largo", str(med.get("largo", 0)),
         "--alto-extra", str(med.get("alto_extra", 0)),
         "--unidad", med.get("unidad", "cm"),
-        "--imagen-limpia", str(limpia),
+        "--imagen-limpia", str(limpia), *map(str, _fotos_extra(slug)),
         "--modo", modo,
         "--web",   # produce model_web.glb, que es el archivo que importa el plugin
         "--si",    # el gasto ya lo aprobó una persona en WordPress
     ]
     if med.get("tiene_grifo"):
         argv += ["--tiene-grifo"]
+    argv += _vistas_guiadas(slug)
     # Sin --blender a propósito: no está disponible en el contenedor. Se pierde
     # la segunda medición y su USDZ; model-viewer genera el USDZ al vuelo.
 
@@ -333,7 +334,8 @@ def rehacer(slug: str, base_url: str, desde: str):
     if med.get("tiene_grifo"):
         argv += ["--tiene-grifo"]
     if limpia:
-        argv += ["--imagen-limpia", str(limpia)]
+        argv += ["--imagen-limpia", str(limpia), *map(str, _fotos_extra(slug))]
+    argv += _vistas_guiadas(slug)
 
     pipeline.main(argv)
 
@@ -342,6 +344,22 @@ def rehacer(slug: str, base_url: str, desde: str):
 
 
 # ── Auxiliares ──────────────────────────────────────────────────────────
+
+def _fotos_extra(slug: str) -> list:
+    """Las fotos extra del mismo mueble (extra_1..3), en orden: van a Meshy después de la imagen limpia."""
+    carpeta = estado.carpeta_job(slug)
+    return sorted((p for p in carpeta.glob("extra_*") if p.suffix.lower() in (".jpg", ".jpeg", ".png", ".webp")),
+                  key=lambda p: p.name)[:3]
+
+
+def _vistas_guiadas(slug: str) -> list:
+    """Con una sola foto y la descripción del mueble: tres vistas más (lados y atrás) dibujadas con esa
+    descripción, para que Meshy no invente lo que no se ve. Con fotos extra no hace falta (son reales)."""
+    descripcion = (estado.leer(slug).get("descripcion") or "").strip()
+    if not descripcion or _fotos_extra(slug):
+        return []
+    return ["--vistas", "4", "--prompt-extra", descripcion]
+
 
 def _foto_de(slug: str) -> Path:
     """La foto original que subió el usuario, guardada al crear el trabajo."""

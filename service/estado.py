@@ -76,7 +76,7 @@ def existe(slug: str) -> bool:
 
 
 def crear(slug: str, nombre: str, medidas: dict, callback_url: str,
-          categoria: str = "", objeto: str = "") -> dict:
+          categoria: str = "", objeto: str = "", descripcion: str = "") -> dict:
     datos = {
         "job_id": slug,
         "nombre": nombre,
@@ -84,6 +84,9 @@ def crear(slug: str, nombre: str, medidas: dict, callback_url: str,
         "medidas": medidas,
         "categoria": categoria,
         "objeto": objeto,
+        # cómo es el mueble, en palabras de la persona («tres patas, la trasera al centro»): guía las vistas
+        # de los lados y de atrás cuando hay una sola foto (Meshy no recibe texto para la forma)
+        "descripcion": descripcion,
         "callback_url": callback_url,
         "variante_aprobada": "",
         "modo": "",

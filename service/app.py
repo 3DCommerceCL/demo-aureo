@@ -319,10 +319,20 @@ class Handler(BaseHTTPRequestHandler):
             self._limpiar_job(carpeta)
             return self._error(400, "No llegó ninguna foto del producto.")
 
+        # Más fotos del mismo mueble, desde otros ángulos: van a Meshy junto con la imagen limpia
+        # (multi-imagen), y es lo que más acerca la forma de lo que no se ve en la primera foto.
+        for i in (1, 2, 3):
+            adjunto = form.archivo(f"extra{i}")
+            if adjunto and adjunto[1]:
+                ext = Path(adjunto[0]).suffix.lower()
+                ext = ext if ext in (".jpg", ".jpeg", ".png", ".webp") else ".jpg"
+                (carpeta / f"extra_{i}{ext}").write_bytes(adjunto[1])
+
         estado.crear(
             slug, nombre, medidas, campo("callback_url").strip(),
             categoria=campo("categoria").strip(),
             objeto=campo("objeto").strip(),
+            descripcion=campo("descripcion").strip()[:600],
         )
         estado.poner_estado(slug, "analyzing")
 

@@ -48,6 +48,10 @@ def crear_tarea(imagenes, texture_prompt=None, pbr=False, polycount=None, remesh
     }
     if texture_prompt:
         cuerpo["texture_prompt"] = texture_prompt[:600]
+    # geometría de más resolución (Meshy 7.1 / latest): «2k» o «4k» (4k solo con una imagen), +5 créditos.
+    geo = config.MESHY_GEOMETRY_RES
+    if geo in ("2k", "4k") and config.MESHY_AI_MODEL in ("latest", "meshy-7.1"):
+        cuerpo["geometry_resolution"] = "2k" if (geo == "4k" and len(imagenes) > 1) else geo
 
     if len(imagenes) == 1:
         endpoint = "image-to-3d"

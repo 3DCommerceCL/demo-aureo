@@ -111,6 +111,8 @@ MESHY_BASE = var("MESHY_BASE_URL", "https://api.meshy.ai").rstrip("/")
 MESHY_AI_MODEL = var("MESHY_AI_MODEL", "meshy-6")
 MESHY_TEXTURE_RES = var("MESHY_TEXTURE_RES", "2k")             # 2k | 4k | 8k
 MESHY_POLYCOUNT = int(var("MESHY_POLYCOUNT", "30000"))
+MESHY_GEOMETRY_RES = var("MESHY_GEOMETRY_RES", "standard")      # standard | 2k | 4k (Meshy 7.1)
+MESHY_PBR = var("MESHY_PBR", "0").lower() in ("1", "true", "si")    # mapas de metal, aspereza y relieve
 MESHY_TIMEOUT_S = int(var("MESHY_TIMEOUT_S", "1800"))
 
 # ---- Blender (paso 4, opcional: verificación independiente + USDZ + previews) ----
